@@ -109,7 +109,7 @@ inventory = ["검", "방패", "활", "물약", "갑옷", "반지", "목걸이"]
 skip = 2
 limit = 3
 
-print('total': len(inventory), 'items': inventory[skip:skip+limit])
+print({'total': len(inventory), 'items': inventory[skip:skip+limit]})
 
 #------------------
 

@@ -1,4 +1,3 @@
-# 수업 복습용 예제 — 출처: https://github.com/Yong-jin/fastapi-9/blob/main/quiz/quiz04.py
 '''
 [FastAPI 퀴즈4 - 경로/쿼리 매개변수]
 

@@ -1,4 +1,3 @@
-# 수업 복습용 예제 — 출처: https://github.com/Yong-jin/fastapi-9/blob/main/basic/params02.py
 # 쿼리 매개변수
 
 # 쿼리스트링   /event?action=get&id=1

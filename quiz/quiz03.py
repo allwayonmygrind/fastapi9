@@ -1,4 +1,3 @@
-# 수업 복습용 예제 — 출처: https://github.com/Yong-jin/fastapi-9/blob/main/quiz/quiz03.py
 # 각 문제의 # TODO 부분을 채운 뒤 실행해서 결과를 확인하세요.
 
 

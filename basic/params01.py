@@ -1,4 +1,3 @@
-# 수업 복습용 예제 — 출처: https://github.com/Yong-jin/fastapi-9/blob/main/basic/params01.py
 
 # 경로 매개변수
 

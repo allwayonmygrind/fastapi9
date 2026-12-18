@@ -8,11 +8,11 @@ from typing import Annotated
 
 todo_router = APIRouter()
 
-#list dict
+#list Todo 객체
 # db 대용으로 변수로 활용
 todo_list = [
-    {'id':1, 'item':'환경구축'},
-    {'id':2, 'item':'todos api 생성'},
+    Todo(id=1, item='환경구축'),
+    Todo(id=2, item='todos api 생성'),
 ]
 
 # 전체조회 : GET /todo
@@ -28,9 +28,8 @@ def get_todo(todo_id: Annotated[int, Path(title="todo 조회시 식별자 id")])
     # todo_id 와 같은 id를 가진 todo return
 
     for todo in todo_list:
-        # if todo.id == todo_id:
-        if todo['id'] == todo_id: #model 객체 타입인 경우
-            return {"todo": todo} # dict 타입인 경우
+        if todo.id == todo_id: #model 객체 타입인 경우
+            return {"todo": todo}
 
     return {"message":"일치하는 todo가 없습니다"}
 @todo_router.post('/todo')

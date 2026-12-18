@@ -22,3 +22,8 @@ def retrieve_todos() -> dict:
 def add_todo(todo:Todo) -> dict: # Todo 객체 기준 검증 id(int) item(str)
     todo_list.append(todo)
     return {'message':'todo 저장 성공'}
+
+# 요청 바디 (http 요청 request header/body)
+# 매개변수 선언 pydantic 모델 타입 (BaseModel) -> 요청한 바디(json)포멧 텍스트를 읽어서 자동 변환
+# 기본 타입(int, str) -> 경로변수 {이름} -> 경로에 없으면? -? 쿼리 매개변수  ?키=값
+# 기본 타입 str -> request body를 받는 경우 Annotated[str, Body()]

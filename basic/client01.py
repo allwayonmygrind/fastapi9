@@ -34,9 +34,10 @@ print("POST :", res.status_code, res.json())
 # GET : 조회 요청 -> 응답 JSON -> res.json()  변환
 res = requests.get(f'{BASE_URL}/todo')
 print("GET :", res.status_code, res.json())
-for todo in res.json()['todos']:  # {'todos': [{'id': 1, 'item':
+for todo in res.json()['todos']:  # {'todos': [{'item': 'item1'}, ...]}
+    # response_model=TodoItems는 전체 조회에서 id를 제외하고 item만 응답
     #print(todo)
-    print(todo['id'], todo['item'])
+    print(todo['item'])
     
 
 # GET 쿼리 매개변수     params=dict

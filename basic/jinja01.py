@@ -22,7 +22,7 @@ def index(request: Request):
         "age" : 25,
         "price" : 50000.789,
         "message" : "jinja templates",
-        "html_text" : "<b>bold<b>",
+        "html_text" : "<b>bold</b>",
         "fruits" : ["사과", " 포도", "딸기"],
         "user" : {"name":"username", "id":"userid"},
         "empty" : None,

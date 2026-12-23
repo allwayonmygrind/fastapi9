@@ -20,7 +20,7 @@ students = [
 def index(request: Request, login:bool = False):
     return templates.TemplateResponse(request, "jinja02.html",
                                     {
-                                        "userbane":"사용자",
+                                        "username":"사용자",
                                         "students":students,
                                         "empty_list":[],
                                         "scores":{"국어":50, "영어":60, "수학":70},

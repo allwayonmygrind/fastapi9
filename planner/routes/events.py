@@ -26,8 +26,8 @@ def getEvent(id:int) -> Event:
     for event in events:
         if event.id == id:
             return event
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail="이벤트가 존재하지 않습니다")
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                        detail="이벤트가 존재하지 않습니다")
 
 @event_router.post("/new", status_code=status.HTTP_201_CREATED)
 def createEvent(event : Event) -> dict:

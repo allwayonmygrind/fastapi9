@@ -35,4 +35,4 @@ class UserSignIn(BaseModel):
 
 class UserOut(BaseModel):
     email:EmailStr
-    events:list[Event]
+    events: list[Event] | None = None

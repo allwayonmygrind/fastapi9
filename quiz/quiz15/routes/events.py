@@ -45,8 +45,8 @@ def getEvent(id:int) -> Event:
     for event in events:
         if event.id == id:
             return event
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
-                            detail="이벤트가 존재하지 않습니다")
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                        detail="이벤트가 존재하지 않습니다")
 
 @event_router.post("/new", status_code=status.HTTP_201_CREATED)
 def createEvent(event : Event, email:str) -> dict:
@@ -62,6 +62,8 @@ def createEvent(event : Event, email:str) -> dict:
 
     
     events.append(event)
+    if users[email].events is None:
+        users[email].events = []
     users[email].events.append(event)
     return {"message":"이벤트 등록 성공"}
 

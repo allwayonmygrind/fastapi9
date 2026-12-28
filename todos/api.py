@@ -7,7 +7,9 @@
 # uvicorn api:app --reload
 
 from fastapi import FastAPI
-from todo import todo_router    #todos 폴더기준 실행 -> 동일경로에 todo.py
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
+from todo import todo_router, todo_view_router    #todos 폴더기준 실행 -> 동일경로에 todo.py
 
 # api.py : FastAPI 앱 생성 + 경로별 라우터를 등록하는 시작파일
 # todo.py : todo 관련 라우트 파일
@@ -16,7 +18,8 @@ from todo import todo_router    #todos 폴더기준 실행 -> 동일경로에 to
 
 app = FastAPI()
 
-app.include_router(todo_router) #todo 라우터를 등록
+app.mount('/static', StaticFiles(directory=Path(__file__).parent / 'static'), name='static')
+app.include_router(todo_view_router) # 화면용 라우터를 등록
 
 app.include_router(todo_router, prefix='/api', tags=['todo'])
 # 127.0.0.1:8000/api/todo

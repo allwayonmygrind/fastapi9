@@ -2,11 +2,16 @@
 # todo 라우트 모음
 # APIRouter : 경로를 기능별 파일로 구분해서 등록하기 위한 객체
 
-from fastapi import APIRouter, Path, status, HTTPException
+from fastapi import APIRouter, Path, status, HTTPException, Request, Form
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+from pathlib import Path as FilePath
 from model import Todo, TodoItem, TodoItems, TodoSingleItem, Message
 from typing import Annotated
 
 todo_router = APIRouter()
+todo_view_router = APIRouter()
+templates = Jinja2Templates(directory=FilePath(__file__).parent / 'templates')
 
 # list dict
 # db 대용으로 변수로 활용
@@ -33,6 +38,7 @@ def retrieve_todos() -> dict:       #응답모델과 응답데이터가 모양�
 #  response_model_exclude={"id"}     : 특정 필드 빼기
 #  response_model_exclude_unset=True : 직접 값을 넣어서 세팅하지 않은 필드는 제외
 
+@todo_view_router.get("/todo/model")
 @todo_router.get("/todo/model")
 def retrieve_todos_model() -> TodoItems:    #응답하려는 데이터와 응답하려는 모양이 같을때
     
@@ -86,6 +92,7 @@ def add_todo(todo: Todo) -> dict:   # Todo 객체 기준 검증  id(int) item(st
 
 #수정 (update)
 # PUT /todo/1    body {"item":"바꿀아이템"}
+@todo_view_router.put("/todo/{todo_id}")
 @todo_router.put("/todo/{todo_id}")
 def update_todo(
     todo_data:TodoItem, todo_id:int ) -> dict:
@@ -100,6 +107,7 @@ def update_todo(
 
 # 삭제 (delete)
 # DELETE /todo/1     id 1번을 찾아서 삭제       body 없음
+@todo_view_router.delete("/todo/{todo_id}")
 @todo_router.delete("/todo/{todo_id}")
 def delete_todo(todo_id:int)-> dict:
     
@@ -119,6 +127,7 @@ def delete_todo(todo_id:int)-> dict:
 
 # 전체삭제
 # DELETE /todo
+@todo_view_router.delete("/todo")
 @todo_router.delete("/todo")
 def detele_all()->dict:
     todo_list.clear()
@@ -141,3 +150,24 @@ DELETE  /todo               전체삭제(delete)
 # 생성 성공 -> 201, 생성시 중복 id -> 409
 # 조회/수정/삭제 id 가 없으면 -> 404
 # raise 통해 HTTPException 발생 -> FastAPI -> {"detail":"..."} 응답
+
+# HTML 화면용 라우트: /todo, /todo/{todo_id}
+# JSON API는 /api/todo에서 기존 방식으로 사용
+@todo_view_router.get("/todo", response_class=HTMLResponse)
+def retrieve_todos_view(request: Request):
+    return templates.TemplateResponse(request, "todo.html", {"todos": todo_list})
+
+@todo_view_router.get("/todo/{todo_id}", response_class=HTMLResponse)
+def get_todo_view(request: Request, todo_id: int):
+    for todo in todo_list:
+        if todo.id == todo_id:
+            return templates.TemplateResponse(request, "todo.html", {"todo": todo})
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="해당 ID 없습니다")
+
+# 화면의 form에는 item만 들어오므로 TodoItem으로 검증한다
+# JSON API의 Todo 모델에는 기존처럼 id가 필수다
+@todo_view_router.post("/todo", status_code=status.HTTP_201_CREATED, response_class=HTMLResponse)
+def add_todo_view(request: Request, todo: Annotated[TodoItem, Form()]):
+    new_id = max((t.id for t in todo_list), default=0) + 1
+    todo_list.append(Todo(id=new_id, item=todo.item))
+    return templates.TemplateResponse(request, "todo.html", {"todos": todo_list}, status_code=201)

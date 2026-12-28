@@ -30,7 +30,7 @@ def signin_user(user:UserSignIn) -> dict:
 
     #비밀번호 일치 여부
     # db역할 users -> User -> password  ==  요청정보 user -> password
-    if users[user.email].password == user.password:
+    if users[user.email].password != user.password:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
                                         detail="잘못된 로그인 정보입니다.")
     return {"message": "로그인 성공"}
@@ -43,5 +43,5 @@ def getAllUser() -> list[UserOut]:
 def getUserEvents(email:str) -> list[Event]:
     if email not in users:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND)
-    return users[email].events
+    return users[email].events or []
     

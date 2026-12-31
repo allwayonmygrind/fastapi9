@@ -5,6 +5,9 @@ from models.events import Event, EventCreate
 
 EVENT_COLUMNS = " id, title, image, description, tags, location "
 
+# 수정할수 있는 컬럼
+UPDATABLE_COLUMNS = ("title", "image", "description", "tags", "location")
+# updatable
 
 #list[str] -> json 포맷으로 변환하는 함수
 def to_json(tags: list[str]) -> str:
@@ -41,3 +44,60 @@ def create_event(session:Session, item:EventCreate) -> Event:
     return result
     
     # 모델객체 -> dict ->   **dict
+    
+#단건삭제
+def delete_event(session:Session, event_id:int) -> bool:    #삭제 여부 
+    rowcount = session.exec(text("DELETE FROM event WHERE id=:event_id"), params={"event_id":event_id}).rowcount
+    session.commit()
+    return rowcount == 1        #rowcount=1 -> true   rowcount=0 -> false
+
+#전체삭제
+def delete_all_events(session:Session) -> int:  #삭제한 행의 수
+    rowcount = session.exec(text("DELETE FROM event")).rowcount
+    session.commit()
+    return rowcount
+
+#이벤트 수정
+def update_event(session:Session, event_id:int, data:dict) -> Event | None:
+    
+    '''
+    {
+        "description": "We will be discussing",
+        "image": "https://linktomyimage.com/image.png",
+    }
+    '''
+    # ("title", "image", "description", "tags", "location")
+    #params = {column: data[column]  for column in UPDATABLE_COLUMNS }
+    params = {column: data.get(column)  for column in UPDATABLE_COLUMNS }
+    
+    # {
+        # image: "https://linktomyimage.com/image.png",
+        # "description": "We will be discussing",
+        # "tags":None,
+        # "location":None,
+        # "title":None
+        # }
+    
+    if params["tags"] is not None:
+        params["tags"] = to_json(params["tags"])
+    
+    row = session.exec(text(f'''
+                UPDATE event 
+                SET
+                    title = COALESCE(:title, title),
+                    image = COALESCE(:image, image),
+                    description = COALESCE(:description, description),
+                    tags = COALESCE(:tags, tags),
+                    location = COALESCE(:location, location)
+                WHERE
+                    id = :event_id
+                RETURNING {EVENT_COLUMNS}
+                    '''), params={**params, "event_id":event_id}).mappings().first()
+    session.commit()
+    
+    if row is None:
+        return None
+    
+    event = Event.model_validate(row)
+    return event
+    

@@ -12,7 +12,7 @@ from models.events import Event
 from repositories import events as event_repository
 
 from auth.hash_password import HashPassword
-from auth.session import login_user, logout_user
+from auth.session import login_user, logout_user, get_login_user
 
 from routes.templating import templates
 
@@ -150,3 +150,33 @@ def get_all_users(session:SessionDep) -> list[UserOut]:
 def user_stats(session:SessionDep) -> list[UserStat]:
     user_stats = user_repository.get_user_stats(session)
     return user_stats
+
+
+@user_router.get("/mypage")
+def mypage(request:Request, session:SessionDep):
+    
+    #print(request.session["email"])
+    #print(request.session["user_id"])
+    
+    '''
+    user_id = request.session.get("user_id")
+    
+    if user_id is None:
+        return redirect("/user/login")
+    
+    user = user_repository.get_user(session, user_id)
+    '''
+    user = get_login_user(request, session)
+    if user is None:
+        return redirect("/user/login")
+    
+    #events = event_repository.get_events_by_creator_id(session, user_id)
+    events = event_repository.get_events_by_creator_id(session, user.id)
+    
+    #mypage 사용자정보 + 그 사용자가 등록한 이벤트 목록
+    return templates.TemplateResponse(request, "users/mypage.html", context={"user":user, "events":events})
+
+@user_router.post("/logout")
+def logout(request:Request):
+    logout_user(request)
+    return redirect("/user/signup")

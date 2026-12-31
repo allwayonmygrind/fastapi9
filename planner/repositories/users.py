@@ -12,8 +12,15 @@ def get_user_by_email(session:Session, email:str) -> User | None :
                 params={"email":email}).mappings().first()
     
     return User.model_validate(row) if row else None
+
+# pk 인 id 값 기반 단건 조회
+def get_user(session:Session, user_id:int) -> User | None :
     
+    row = session.exec(text(f" select {USER_COLUMNS} from users WHERE id = :user_id "),
+                params={"user_id":user_id}).mappings().first()
     
+    return User.model_validate(row) if row else None
+
 
 #def create_user(session:Session, user:UserCreate):
 def create_user(session:Session, email:str, password:str) -> User:
